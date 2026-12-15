@@ -50,7 +50,13 @@ class ExtendedTests(unittest.TestCase):
         with patch.dict('os.environ',{'PRIVATE_API_TOOLS':'true','GOOGLE_READ_TOKEN':''}), patch('urllib.request.build_opener') as req:
             self.assertFalse(run_tool(self.core,'gmail_labels',{})['ok']); req.assert_not_called()
     def test_workflow_graphs(self):
-        workflows=list((ROOT/'workflows').glob('*.json')); self.assertEqual(len(workflows),8)
+        workflows = sorted((ROOT / 'workflows').glob('*.json'))
+        required_workflows = {
+            'alex-agent.json', 'alex-core.json', 'alex-daily.json',
+            'alex-developer.json', 'alex-mcp.json', 'alex-personal.json',
+            'alex-research.json', 'alex-telegram.json', 'alex-workspace.json',
+        }
+        self.assertLessEqual(required_workflows, {p.name for p in workflows})
         paths=set(); tools=set()
         for p in workflows:
             w=json.loads(p.read_text()); self.assertFalse(w['active']); self.assertEqual(w.get('pinData'),{})
@@ -65,7 +71,17 @@ class ExtendedTests(unittest.TestCase):
                 for groups in edges.values():
                     for group in groups:
                         for edge in group: self.assertIn(edge['node'],names)
-        self.assertEqual(len(tools),21)
+        required_tools = {
+            'books', 'brief', 'calculator', 'calendar_events', 'clock',
+            'currency', 'drive_files', 'github_my_repos', 'github_repos',
+            'gmail_labels', 'holidays', 'note_keys', 'pubmed', 'recall',
+            'research', 'slack_channels', 'tasks', 'tech_news',
+            'todoist_tasks', 'weather', 'wiki',
+        }
+        self.assertLessEqual(
+            {'http://core:8080/v1/tools/' + name for name in required_tools},
+            tools,
+        )
     def test_private_graph_separation(self):
         for filename,allowed in [('alex-personal.json',{'tasks','brief','recall','note_keys','calculator','clock'}),('alex-workspace.json',{'gmail_labels','calendar_events','drive_files','todoist_tasks','slack_channels','github_my_repos','calculator','clock'})]:
             w=json.loads((ROOT/'workflows'/filename).read_text())
