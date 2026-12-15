@@ -8,25 +8,31 @@ An extensible, local-first AI automation framework built with n8n, Python, SQLit
 
 ## Workflow previews
 
-These n8n-style diagrams are rendered from the checked-in workflow JSON, showing the actual configured nodes and links. They are not screenshots of a live n8n session and do not imply successful execution. Import the linked templates to inspect and run them in your own instance.
+ALEX's tool ecosystem is split into independent, authenticated workflows to keep public research and private workspace data separate. These n8n-style vector diagrams are generated from the committed JSON graphs, using service-identifying icons and readable tool names; the app integrations are Python-backed HTTP tools, not native app nodes. These are documentation diagrams, not live n8n screenshots or evidence of successful execution. Credentials and live integration testing are still required.
 
-### Public research + utilities
+### ALEX tool ecosystem
 
-![Public research + utilities — actual workflow graph](assets/alex-agent-workflow.svg)
+[![All configured ALEX tools, grouped by independent agent](assets/alex-tool-ecosystem.svg)](assets/alex-tool-ecosystem.svg)
 
-[Importable JSON template](workflows/alex-agent.json)
+*Click the image to inspect every tool at full size. The workflows are independently invoked; a central dispatcher is not implemented yet.*
 
-### Private workspace assistant
+### Private workspace — Gmail, Calendar, Drive, GitHub, Slack and Todoist
 
-![Private workspace assistant — actual workflow graph](assets/alex-workspace-workflow.svg)
+![Workspace agent and named service tools](assets/alex-workspace-workflow.svg)
 
-[Importable JSON template](workflows/alex-workspace.json)
+[Import workspace workflow](workflows/alex-workspace.json) · Read-only metadata and task listing; no email sending or event creation.
 
-### MCP extension example
+### Other reusable workflow templates
 
-![MCP extension example — actual workflow graph](assets/alex-mcp-workflow.svg)
-
-[Importable JSON template](workflows/alex-mcp.json)
+| Agent | Preview | Import JSON |
+|---|---|---|
+| Public research & utilities | [View workflow image](assets/alex-agent-workflow.svg) | [Import template](workflows/alex-agent.json) |
+| Personal memory & tasks | [View workflow image](assets/alex-personal-workflow.svg) | [Import template](workflows/alex-personal.json) |
+| MCP extension | [View workflow image](assets/alex-mcp-workflow.svg) | [Import template](workflows/alex-mcp.json) |
+| Research specialist | [View workflow image](assets/alex-research-workflow.svg) | [Import template](workflows/alex-research.json) |
+| Developer specialist | [View workflow image](assets/alex-developer-workflow.svg) | [Import template](workflows/alex-developer.json) |
+| Daily briefing specialist | [View workflow image](assets/alex-daily-workflow.svg) | [Import template](workflows/alex-daily.json) |
+| Explicit command gateway | Local task and note commands | [Import template](workflows/alex-core.json) |
 
 ## Features and intended uses
 
