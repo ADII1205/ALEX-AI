@@ -2,6 +2,8 @@
 
 **One assistant. Connected intelligence.**
 
+[Interactive landing page source](site/index.html) · [Website setup](site/README.md)
+
 An extensible, local-first AI automation framework built with n8n, Python, SQLite and Ollama. ALEX is designed around bounded tool orchestration: natural language requests are routed to a native n8n AI Agent, while deterministic Python commands manage tasks and saved notes. Public research, private workspace metadata and MCP extensions use separate authenticated entry points.
 
 > **v0.3.0 — developer preview.** Source code and inactive workflow templates are provided. All 27 local Python tests pass and cover command handling, mock integrations and graph structure; live n8n import, Docker deployment, real model tool calls, MCP negotiation and third-party credentials have not been verified. This is a single-user development project, not an unrestricted autonomous assistant or a production service.
