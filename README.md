@@ -10,6 +10,14 @@ An extensible, local-first AI automation framework built with n8n, Python, SQLit
 
 ALEX's tool ecosystem is split into independent, authenticated workflows to keep public research and private workspace data separate. These n8n-style vector diagrams are generated from the committed JSON graphs, using service-identifying icons and readable tool names; the app integrations are Python-backed HTTP tools, not native app nodes. These are documentation diagrams, not live n8n screenshots or evidence of successful execution. Credentials and live integration testing are still required.
 
+### Telegram text and voice gateway
+
+[![Telegram Trigger, voice transcription and ALEX agent routes](assets/alex-telegram-workflow.svg)](assets/alex-telegram-workflow.svg)
+
+[Import Telegram gateway](workflows/alex-telegram.json) · [Setup and privacy guide](docs/TELEGRAM.md)
+
+A Telegram Trigger receives private text or optional voice messages. The owner allowlist is deny-by-default; voice transcription is disabled until explicitly enabled. Requests use an explicit public, workspace or personal route, keeping the agents separate. The bot returns text. This new template has graph and JavaScript checks, but live Telegram, voice and n8n execution remain unverified.
+
 ### ALEX tool ecosystem
 
 [![All configured ALEX tools, grouped by independent agent](assets/alex-tool-ecosystem.svg)](assets/alex-tool-ecosystem.svg)
@@ -33,6 +41,7 @@ ALEX's tool ecosystem is split into independent, authenticated workflows to keep
 | Developer specialist | [View workflow image](assets/alex-developer-workflow.svg) | [Import template](workflows/alex-developer.json) |
 | Daily briefing specialist | [View workflow image](assets/alex-daily-workflow.svg) | [Import template](workflows/alex-daily.json) |
 | Explicit command gateway | Local task and note commands | [Import template](workflows/alex-core.json) |
+| Telegram gateway | [View workflow image](assets/alex-telegram-workflow.svg) | [Import template](workflows/alex-telegram.json) |
 
 ## Features and intended uses
 
@@ -46,8 +55,9 @@ ALEX's tool ecosystem is split into independent, authenticated workflows to keep
 | `alex-daily.json` | 4 briefing tools | Show weather for a public city and holidays for a country |
 | `alex-mcp.json` | Calculator + configurable native MCP Client Tool | Explore an operator-approved read-only MCP server |
 | `alex-core.json` | Explicit task, note, and optional text-generation commands | `/task add Finish lab report` |
+| `alex-telegram.json` | Owner-restricted Telegram text and opt-in voice gateway | `/workspace list upcoming events` |
 
-There are 21 distinct Python-backed read-only tools across the seven agent templates (some are shared), plus an optional MCP connector. The six specialized agent templates run independently; the public agent does not delegate to them automatically. Voice, Telegram, full email reading/sending, multi-agent delegation and a web dashboard are roadmap features.
+There are 21 distinct Python-backed read-only tools across the seven agent templates (some are shared), plus an optional MCP connector. The six specialized agent templates run independently; the public agent does not delegate to them automatically. An optional Telegram text/voice gateway is now provided as an unverified developer-preview template. Voice output, full email reading/sending, automatic multi-agent delegation and a web dashboard remain roadmap features.
 
 ## Architecture
 

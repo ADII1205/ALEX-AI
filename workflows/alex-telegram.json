@@ -1,0 +1,360 @@
+{
+  "name": "ALEX | Telegram text + optional voice gateway",
+  "nodes": [
+    {
+      "name": "Telegram Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {
+          "chatIds": "0",
+          "userIds": "0",
+          "download": false
+        }
+      },
+      "position": [
+        0,
+        220
+      ],
+      "id": "a1e60000-1205-4000-8000-000000000001",
+      "webhookId": "a1e60000-1205-4000-8000-000000000090"
+    },
+    {
+      "name": "Owner Allowlist",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "// Replace 0 with your own numeric Telegram user ID. Do not publish your ID.\nconst OWNER_ID = '0';\n// Voice uses a cloud transcription provider. Opt in only after reviewing privacy.\nconst ENABLE_CLOUD_VOICE = false;\nconst m = $input.first().json.message;\nif (!/^[1-9][0-9]{0,19}$/.test(OWNER_ID) || !m || m.chat?.type !== 'private' || String(m.from?.id) !== OWNER_ID || String(m.chat?.id) !== OWNER_ID) return [];\nif (typeof m.text === 'string' && m.text.trim() && m.text.length <= 4000) return [{json:{kind:'text',text:m.text}}];\nif (ENABLE_CLOUD_VOICE && m.voice?.file_id && m.voice.duration > 0 && m.voice.duration <= 120 && m.voice.file_size > 0 && m.voice.file_size <= 5*1024*1024) return [{json:{kind:'voice',fileId:m.voice.file_id}}];\nreturn [];"
+      },
+      "position": [
+        220,
+        220
+      ],
+      "id": "a1e60000-1205-4000-8000-000000000002"
+    },
+    {
+      "name": "Text or Voice",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "a1e60000-1205-4000-8000-000000000091",
+                    "leftValue": "={{ $json.kind }}",
+                    "rightValue": "voice",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Voice"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "a1e60000-1205-4000-8000-000000000092",
+                    "leftValue": "={{ $json.kind }}",
+                    "rightValue": "text",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Text"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "position": [
+        440,
+        220
+      ],
+      "id": "a1e60000-1205-4000-8000-000000000003"
+    },
+    {
+      "name": "Download Voice",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "parameters": {
+        "resource": "file",
+        "operation": "get",
+        "fileId": "={{ $json.fileId }}",
+        "download": true
+      },
+      "position": [
+        660,
+        40
+      ],
+      "id": "a1e60000-1205-4000-8000-000000000004"
+    },
+    {
+      "name": "Speech to Text",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.6,
+      "parameters": {
+        "resource": "audio",
+        "operation": "transcribe",
+        "binaryPropertyName": "data",
+        "options": {}
+      },
+      "position": [
+        880,
+        40
+      ],
+      "id": "a1e60000-1205-4000-8000-000000000005"
+    },
+    {
+      "name": "Select Agent Route",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "// Explicit routes preserve public/private separation; no model-selected destinations.\nconst raw = $input.first().json.text;\nconst message = typeof raw === 'string' ? raw.trim() : '';\nconst m = message.match(/^\\/?(public|workspace|personal)(?:\\s*[:,]\\s*|\\s+)([\\s\\S]+)$/i);\nconst routes = {public:'alex-agent', workspace:'alex-workspace', personal:'alex-personal'};\nif (!m || !m[2].trim() || m[2].length > 4000) return [{json:{valid:false,reply:'Start with /public, /workspace or /personal, then your request. Voice: say the route name first.'}}];\nconst route = m[1].toLowerCase();\nreturn [{json:{valid:true,route,endpoint:'http://127.0.0.1:5678/webhook/'+routes[route],message:m[2].trim()}}];"
+      },
+      "position": [
+        1100,
+        220
+      ],
+      "id": "a1e60000-1205-4000-8000-000000000006"
+    },
+    {
+      "name": "Valid Route?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a1e60000-1205-4000-8000-000000000093",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "position": [
+        1320,
+        220
+      ],
+      "id": "a1e60000-1205-4000-8000-000000000007"
+    },
+    {
+      "name": "Call ALEX Agent",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.endpoint }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({message:$json.message}) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "position": [
+        1540,
+        100
+      ],
+      "id": "a1e60000-1205-4000-8000-000000000008"
+    },
+    {
+      "name": "Format Reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const r = $input.first().json;\nconst value = r.output ?? r.reply ?? r.text;\nconst reply = typeof value === 'string' && value.trim() ? value : 'No text response was returned by ALEX.';\nreturn [{json:{reply:reply.slice(0,3500)}}];"
+      },
+      "position": [
+        1760,
+        220
+      ],
+      "id": "a1e60000-1205-4000-8000-000000000009"
+    },
+    {
+      "name": "Telegram Reply",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "={{ $('Telegram Trigger').first().json.message.chat.id }}",
+        "text": "={{ $json.reply }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "position": [
+        1980,
+        220
+      ],
+      "id": "a1e60000-1205-4000-8000-000000000010"
+    }
+  ],
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Owner Allowlist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Owner Allowlist": {
+      "main": [
+        [
+          {
+            "node": "Text or Voice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text or Voice": {
+      "main": [
+        [
+          {
+            "node": "Download Voice",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Select Agent Route",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Voice": {
+      "main": [
+        [
+          {
+            "node": "Speech to Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Speech to Text": {
+      "main": [
+        [
+          {
+            "node": "Select Agent Route",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Select Agent Route": {
+      "main": [
+        [
+          {
+            "node": "Valid Route?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valid Route?": {
+      "main": [
+        [
+          {
+            "node": "Call ALEX Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call ALEX Agent": {
+      "main": [
+        [
+          {
+            "node": "Format Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Reply": {
+      "main": [
+        [
+          {
+            "node": "Telegram Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false
+  },
+  "pinData": {}
+}
