@@ -2,7 +2,7 @@
 
 **One assistant. Connected intelligence.**
 
-[Explore ALEX website](https://alex-ai-showcase.vercel.app) · [Interactive landing page source](site/index.html) · [Website setup](site/README.md)
+[Explore ALEX website](https://alex-ai-showcase.vercel.app) · [Interactive landing page source](site/index.html) · [Website setup](site/README.md) · [Contact project owner](https://alex-ai-showcase.vercel.app/#contact)
 
 An extensible, local-first AI automation framework built with n8n, Python, SQLite and Ollama. ALEX is designed around bounded tool orchestration: natural language requests are routed to a native n8n AI Agent, while deterministic Python commands manage tasks and saved notes. Public research, private workspace metadata and MCP extensions use separate authenticated entry points.
 
