@@ -1,0 +1,49 @@
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:${N8N_VERSION:-latest}
+    ports:
+      - '127.0.0.1:5678:5678'
+    environment:
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?Generate a unique encryption key in .env}
+      N8N_HOST: localhost
+      N8N_PROTOCOL: http
+      WEBHOOK_URL: http://localhost:5678/
+      GENERIC_TIMEZONE: ${GENERIC_TIMEZONE:-Asia/Kolkata}
+      N8N_DIAGNOSTICS_ENABLED: 'false'
+      N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: 'true'
+      N8N_SECURE_COOKIE: 'false'
+      EXECUTIONS_DATA_SAVE_ON_SUCCESS: none
+      EXECUTIONS_DATA_SAVE_ON_ERROR: none
+      EXECUTIONS_DATA_SAVE_MANUAL_EXECUTIONS: 'false'
+    volumes:
+      - n8n_data:/home/node/.n8n
+    depends_on:
+      - core
+    restart: unless-stopped
+  core:
+    build: ./backend
+    environment:
+      ALEX_BIND: 0.0.0.0
+      ALEX_DB: /data/core.db
+      PUBLIC_API_TOOLS: ${PUBLIC_API_TOOLS:-false}
+      PRIVATE_API_TOOLS: ${PRIVATE_API_TOOLS:-false}
+      GOOGLE_READ_TOKEN: ${GOOGLE_READ_TOKEN:-}
+      TODOIST_READ_TOKEN: ${TODOIST_READ_TOKEN:-}
+      SLACK_READ_TOKEN: ${SLACK_READ_TOKEN:-}
+      GITHUB_READ_TOKEN: ${GITHUB_READ_TOKEN:-}
+      AI_ENABLED: ${AI_ENABLED:-false}
+      OLLAMA_URL: http://ollama:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:3b}
+    volumes:
+      - core_data:/data
+    restart: unless-stopped
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ['ai']
+    volumes:
+      - ollama_data:/root/.ollama
+    restart: unless-stopped
+volumes:
+  n8n_data:
+  core_data:
+  ollama_data:
