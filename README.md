@@ -6,6 +6,28 @@ An extensible, local-first AI automation framework built with n8n, Python, SQLit
 
 > **v0.3.0 — developer preview.** Source code and inactive workflow templates are provided. All 27 local Python tests pass and cover command handling, mock integrations and graph structure; live n8n import, Docker deployment, real model tool calls, MCP negotiation and third-party credentials have not been verified. This is a single-user development project, not an unrestricted autonomous assistant or a production service.
 
+## Workflow previews
+
+These n8n-style diagrams are rendered from the checked-in workflow JSON, showing the actual configured nodes and links. They are not screenshots of a live n8n session and do not imply successful execution. Import the linked templates to inspect and run them in your own instance.
+
+### Public research + utilities
+
+![Public research + utilities — actual workflow graph](assets/alex-agent-workflow.svg)
+
+[Importable JSON template](workflows/alex-agent.json)
+
+### Private workspace assistant
+
+![Private workspace assistant — actual workflow graph](assets/alex-workspace-workflow.svg)
+
+[Importable JSON template](workflows/alex-workspace.json)
+
+### MCP extension example
+
+![MCP extension example — actual workflow graph](assets/alex-mcp-workflow.svg)
+
+[Importable JSON template](workflows/alex-mcp.json)
+
 ## Features and intended uses
 
 | Template | Tools / responsibilities | Example request |
