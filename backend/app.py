@@ -45,7 +45,12 @@ class Core:
         cmd, _, arg = message.strip().partition(' ')
         cmd, arg = cmd.lower(), arg.strip()
         if cmd == '/help':
-            return result(True, 'help', 'Commands: /task add TITLE, /tasks, /done ID, /remember KEY=VALUE, /recall KEY, /forget KEY, /brief, /ask QUESTION, /draft REQUEST.')
+            return result(True, 'help', 'Commands: /task add TITLE, /tasks, /done ID, /remember KEY=VALUE, /recall KEY, /forget KEY, /brief, /browse HTTPS_URL, /ask QUESTION, /draft REQUEST.')
+        if cmd == '/browse':
+            page = run_tool(self, 'read_page', {'url': arg})
+            if not page['ok']:
+                return result(False, 'browse', page['error'])
+            return result(True, 'browse', 'Public page snapshot from Obscura.', **page['data'])
         if cmd == '/task':
             action, _, title = arg.partition(' ')
             if action.lower() != 'add' or not title.strip() or len(title.strip()) > 250:

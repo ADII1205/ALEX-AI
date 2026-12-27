@@ -1,0 +1,29 @@
+name: Obscura smoke test
+on:
+  pull_request:
+    paths:
+      - .github/workflows/obscura.yml
+      - browser/**
+      - backend/**
+      - docker-compose*.yml
+      - tests/smoke_obscura.py
+      - workflows/alex-research.json
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    env:
+      COMPOSE_FILE: docker-compose.yml:docker-compose.obscura.yml
+      N8N_ENCRYPTION_KEY: smoke-test-only
+      OBSCURA_ALLOWED_HOSTS: example.com
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker compose up -d --build core obscura
+      - run: docker compose exec -T core python - < tests/smoke_obscura.py
+      - if: always()
+        run: docker compose down
