@@ -6,7 +6,11 @@
 
 An extensible, local-first AI automation framework built with n8n, Python, SQLite and Ollama. ALEX is designed around bounded tool orchestration: natural language requests are routed to a native n8n AI Agent, while deterministic Python commands manage tasks and saved notes. Public research, private workspace metadata and MCP extensions use separate authenticated entry points.
 
-> **v0.3.0 — developer preview.** Source code and inactive workflow templates are provided. All 27 local Python tests pass and cover command handling, mock integrations and graph structure; live n8n import, Docker deployment, real model tool calls, MCP negotiation and third-party credentials have not been verified. This is a single-user development project, not an unrestricted autonomous assistant or a production service.
+> **v0.3.0 — developer preview.** Source code and inactive workflow templates are provided. The offline suite covers command handling, mock integrations and graph structure; live n8n import, real model tool calls and third-party credentials still need local verification. This is a single-user development project, not an unrestricted autonomous assistant or a production service.
+
+### Read a public page with Obscura
+
+Use `/browse https://example.com/` through the authenticated core gateway or ask the research specialist to summarize a single approved HTTPS link. [Enable and test the optional browser](docs/OBSCURA.md). It is off in the base Compose configuration. The direct command works without Ollama.
 
 ## Workflow previews
 
@@ -52,14 +56,14 @@ A Telegram Trigger receives private text or optional voice messages. The owner a
 | `alex-agent.json` | 11 public research and utility tools | Find papers on drug delivery and calculate a percentage |
 | `alex-personal.json` | 6 local task, note and utility tools | List my open tasks and recall my saved project note |
 | `alex-workspace.json` | 6 optional workspace connectors plus calculator and clock | List my upcoming events and recent Drive files |
-| `alex-research.json` | 4 research tools | Find research papers and relevant books |
+| `alex-research.json` | 4 search tools + optional Obscura reader | Summarize https://example.com/ |
 | `alex-developer.json` | 4 developer tools | Find open-source libraries for API testing |
 | `alex-daily.json` | 4 briefing tools | Show weather for a public city and holidays for a country |
 | `alex-mcp.json` | Calculator + configurable native MCP Client Tool | Explore an operator-approved read-only MCP server |
-| `alex-core.json` | Explicit task, note, and optional text-generation commands | `/task add Finish lab report` |
+| `alex-core.json` | Explicit task, note, optional browsing and text-generation commands | `/task add Finish lab report` |
 | `alex-telegram.json` | Owner-restricted Telegram text and opt-in voice gateway | `/workspace list upcoming events` |
 
-There are 21 distinct Python-backed read-only tools across the seven agent templates (some are shared), plus an optional MCP connector. The six specialized agent templates run independently; the public agent does not delegate to them automatically. An optional Telegram text/voice gateway is now provided as an unverified developer-preview template. Voice output, full email reading/sending, automatic multi-agent delegation and a web dashboard remain roadmap features.
+There are 22 distinct Python-backed read-only tools across the seven agent templates (some are shared), plus an optional MCP connector. The six specialized agent templates run independently; the public agent does not delegate to them automatically. An optional Telegram text/voice gateway is now provided as an unverified developer-preview template. Voice output, full email reading/sending, automatic multi-agent delegation and a web dashboard remain roadmap features.
 
 ## Architecture
 
@@ -82,6 +86,8 @@ flowchart TD
     C --> D[(SQLite tasks and notes)]
     T --> D
     T --> PUB[Opt-in public APIs]
+    T --> B[Optional Obscura page reader]
+    C --> B
     T --> PRIV[Opt-in private metadata APIs]
     S -. configured MCP template only .-> M[Approved MCP server]
 ```
@@ -132,6 +138,7 @@ A webhook authenticates the request with a header credential. A JavaScript valid
 | tasks, brief | SQLite | Open tasks and counts |
 | recall, note_keys | SQLite | Saved note or note keys |
 | calculator, clock | Python | Arithmetic and IANA-zone time |
+| read_page | [Obscura](docs/OBSCURA.md) | Approved public HTTPS page title, URL and text snapshot |
 | research | Crossref | Paper metadata and DOI links |
 | weather | Open-Meteo | Current city-coordinate weather |
 | wiki | Wikipedia | Article titles and links |
@@ -148,7 +155,7 @@ A webhook authenticates the request with a header credential. A JavaScript valid
 | slack_channels | Slack | Visible channel names |
 | github_my_repos | GitHub | Authenticated owner's repository metadata |
 
-External tools are opt-in. Requests are bounded and use fixed API hosts, not arbitrary URLs. Provider data, availability, quotas, permissions and API versions vary. No private account is connected in the template.
+External tools are opt-in. API tools use fixed provider hosts. The optional browser uses a separate container and an exact list of approved page hosts. Provider data, availability, quotas, permissions and API versions vary. No private account is connected in the template.
 
 ### Private workspace setup (advanced)
 
@@ -166,6 +173,7 @@ Import `alex-mcp.json` only if you operate or trust an MCP server. The placehold
 | Command | Effect |
 |---|---|
 | `/help` | Show available commands |
+| `/browse HTTPS_URL` | Read one approved page with [Obscura](docs/OBSCURA.md) |
 | `/task add TITLE` | Save a task |
 | `/tasks` or `/brief` | List open tasks or counts |
 | `/done ID` | Complete a task |

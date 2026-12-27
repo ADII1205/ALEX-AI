@@ -5,6 +5,7 @@ import math
 import operator
 import os
 import re
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
@@ -50,6 +51,40 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         raise ValueError('Redirect denied')
 
+
+OBSCURA_READER = 'http://obscura:8081/read'
+
+
+def read_page(url):
+    """Send only a URL to the optional browser container. Never open it from core."""
+    if os.getenv('OBSCURA_ENABLED', 'false').lower() != 'true':
+        raise ValueError('Obscura is disabled. Start ALEX with docker-compose.obscura.yml.')
+    if not isinstance(url, str) or not url.startswith('https://') or len(url) > 1024:
+        raise ValueError('Provide one public HTTPS URL (up to 1024 characters).')
+    req = urllib.request.Request(OBSCURA_READER, data=json.dumps({'url': url}).encode(),
+                                 headers={'Content-Type': 'application/json'})
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
+    try:
+        with opener.open(req, timeout=26) as response:
+            raw = response.read(65537)
+            if len(raw) > 65536:
+                raise ValueError()
+            data = json.loads(raw)
+        fields = {'url': 255, 'title': 256, 'text': 4000}
+        if any(not isinstance(data[k], str) or len(data[k]) > n for k, n in fields.items()):
+            raise ValueError()
+        if not data['url'].startswith('https://') or not data['text'].strip():
+            raise ValueError()
+        return {k: data[k] for k in fields}
+    except urllib.error.HTTPError as exc:
+        exc.close()
+        if exc.code == 400:
+            raise ValueError('Use a public HTTPS URL on an approved OBSCURA_ALLOWED_HOSTS domain.') from None
+    except (OSError, ValueError, KeyError, TypeError, RecursionError):
+        pass
+    raise ValueError('Obscura could not read the page. Check the service and destination.')
+
+
 PRIVATE_SERVICES = {
     'gmail_labels': ('GOOGLE_READ_TOKEN','https://gmail.googleapis.com/gmail/v1/users/me/labels',{},lambda d:[{'id':r['id'],'name':r['name']} for r in d.get('labels',[])][:50]),
     'calendar_events': ('GOOGLE_READ_TOKEN','https://www.googleapis.com/calendar/v3/calendars/primary/events',{'maxResults':10,'singleEvents':'true','orderBy':'startTime'},lambda d:[{'summary':r.get('summary'),'start':r.get('start'),'end':r.get('end')} for r in d.get('items',[])]),
@@ -78,6 +113,12 @@ def run_tool(core, name, args):
     def ok(**data): return {'ok': True, 'tool': name, 'data': data}
     def err(message): return {'ok':False, 'tool':name, 'error':message}
     try:
+        if name == 'read_page':
+            try:
+                page = read_page(args.get('url'))
+            except ValueError as exc:
+                return err(str(exc))
+            return ok(source='Obscura', **page)
         if name in ('tasks', 'brief'):
             r = core.dispatch('/'+name)
             return ok(**r['data']) if r['ok'] else err(r['message'])
